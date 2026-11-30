@@ -325,6 +325,15 @@ def main():
     if not rows:
         parser.error(f"No clips listed in {manifest_path}")
 
+    output_dir = args.output_dir or (args.motion_output_dir / "rat_classification")
+    clip_fields = ["clip", "source", "start_sec", "end_sec", "bird_hits", "max_conf",
+                   "rat_probability", "clip_prediction", "prediction_error"]
+    event_fields = ["event_id", "source", "start_sec", "end_sec", "clip_count",
+                    "scored_clip_count", "rat_clip_votes", "event_rat_probability",
+                    "prediction", "rat_event_count"]
+    clip_csv = output_dir / "clip_predictions.csv"
+    event_csv = output_dir / "rat_events.csv"
+    
     previous_rows, processed_clips = read_existing_clip_predictions(clip_csv)
     rows_to_classify = [row for row in rows if row["clip"] not in processed_clips]
     skipped_count = len(rows) - len(rows_to_classify)
