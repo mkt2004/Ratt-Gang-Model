@@ -24,7 +24,7 @@ from pathlib import Path
 
 VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv"}
 
-
+"""reads from output of RatMotionDetection (manifest.csv) to classify clips that motion detection created"""
 def read_manifest(manifest_path: Path, clips_dir: Path):
     required = {"clip", "source", "start_sec", "end_sec"}
     rows = []
@@ -52,8 +52,8 @@ def read_manifest(manifest_path: Path, clips_dir: Path):
             rows.append(row)
     return rows
 
-
-def group_events(clip_rows, gap_seconds=20.0):
+"""groups events by comparing end_sec with start_sec of next clip; if difference >5.0 seconds, clips are split into separate events."""
+def group_events(clip_rows, gap_seconds=5.0):
     """Group clips from one source when the gap after the prior clip is <= limit."""
     ordered = sorted(
         clip_rows,
@@ -86,7 +86,7 @@ def group_events(clip_rows, gap_seconds=20.0):
 
     return events
 
-
+"""predicts events based on confidence level of each clip processed in the same event; if overall event is >0.5 confidence threshold, event is classified as positive"""
 def score_event(event, threshold=0.5):
     """Duration-weight clip probabilities so each event contributes one decision."""
     scored = []
@@ -118,7 +118,7 @@ def score_event(event, threshold=0.5):
         "prediction": prediction,
     }
 
-
+"""loads model of RatDetectionModel with weights saved into binary_video_classifier.pt"""
 def load_v01_model(weights_path: Path, device):
     """Rebuild the v01 architecture and load its state_dict."""
     import torch
@@ -167,9 +167,8 @@ def load_v01_model(weights_path: Path, device):
     model.eval()
     return model
 
-
+"""Match v01 VideoDataset sampling, RGB conversion, resize, and normalization."""
 def video_to_tensor(video_path: Path, num_frames=16, image_size=224):
-    """Match v01 VideoDataset sampling, RGB conversion, resize, and normalization."""
     import cv2
     import numpy as np
     import torch
@@ -201,9 +200,9 @@ def video_to_tensor(video_path: Path, num_frames=16, image_size=224):
     std = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
     return (video - mean) / std
 
-
+"""uses model from RatDetectionModel to classify clips as 0 or 1 (no_rat or contains_rat)
+#    Fill per-clip probability/label fields; keep decode failures in output."""
 def classify_clips(rows, model, device, threshold=0.5, batch_size=8):
-    """Fill per-clip probability/label fields; keep decode failures in output."""
     import torch
 
     pending_rows, pending_videos = [], []
@@ -235,8 +234,9 @@ def classify_clips(rows, model, device, threshold=0.5, batch_size=8):
     flush()
     return rows
 
-
-def classify_events(clip_rows, gap_seconds=20.0, threshold=0.5):
+"""adds the probabilities of each clip within an event (difference between start and end of motion clip <5.0sec) 
+#    and predicts based on the confidence of those clips compared to one another whether a rat was in the event or not; each event counts as 1 rat detected"""
+def classify_events(clip_rows, gap_seconds=5.0, threshold=0.5):
     events = group_events(clip_rows, gap_seconds=gap_seconds)
     event_rows = []
     rat_event_count = 0
@@ -259,6 +259,32 @@ def write_csv(path: Path, rows, fieldnames):
     with path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()
+        writer.writerows(rows)
+
+"""Read prior clip results and return both rows and their clip identifiers"""
+def read_existing_clip_predictions(path: Path):
+    if not path.is_file() or path.stat().st_size == 0:
+        return [], set()
+
+    with path.open("r", newline="", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        if "clip" not in (reader.fieldnames or []):
+            raise ValueError(f"Existing clip predictions file has no 'clip' column: {path}")
+        rows = list(reader)
+
+    processed_clips = {row["clip"] for row in rows if row.get("clip")}
+    return rows, processed_clips
+
+"""Append rows to a CSV, writing its header only when creating the file."""
+def append_csv(path: Path, rows, fieldnames):
+    if not rows:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_header = not path.exists() or path.stat().st_size == 0
+    with path.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
+        if write_header:
+            writer.writeheader()
         writer.writerows(rows)
 
 
@@ -299,31 +325,32 @@ def main():
     if not rows:
         parser.error(f"No clips listed in {manifest_path}")
 
-    import torch
+    previous_rows, processed_clips = read_existing_clip_predictions(clip_csv)
+    rows_to_classify = [row for row in rows if row["clip"] not in processed_clips]
+    skipped_count = len(rows) - len(rows_to_classify)
 
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Loading v01 model on {device} ...")
-    model = load_v01_model(args.weights, device)
-    print(f"Classifying {len(rows)} candidate clips ...")
-    rows = classify_clips(rows, model, device, threshold=args.threshold,
-                          batch_size=args.batch_size)
+    if rows_to_classify:
+        import torch
+
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        print(f"Loading v01 model on {device} ...")
+        model = load_v01_model(args.weights, device)
+        print(f"Classifying {len(rows_to_classify)} new candidate clips ...")
+        rows_to_classify = classify_clips(
+            rows_to_classify, model, device, threshold=args.threshold,
+            batch_size=args.batch_size
+        )
+
+    append_csv(clip_csv, rows_to_classify, clip_fields)
+    all_clip_rows = previous_rows + rows_to_classify
     event_rows, rat_event_count = classify_events(
-        rows, gap_seconds=args.gap_seconds, threshold=args.threshold
+        all_clip_rows, gap_seconds=args.gap_seconds, threshold=args.threshold
     )
-
-    output_dir = args.output_dir or Path("rat_classification")
-    clip_fields = ["clip", "source", "start_sec", "end_sec", "bird_hits", "max_conf",
-                   "rat_probability", "clip_prediction", "prediction_error"]
-    event_fields = ["event_id", "source", "start_sec", "end_sec", "clip_count",
-                    "scored_clip_count", "rat_clip_votes", "event_rat_probability",
-                    "prediction", "rat_event_count"]
-    clip_csv = output_dir / "clip_predictions.csv"
-    event_csv = output_dir / "rat_events.csv"
-    write_csv(clip_csv, rows, clip_fields)
     write_csv(event_csv, event_rows, event_fields)
 
-    failures = sum(bool(r["prediction_error"]) for r in rows)
-    print(f"Grouped {len(rows)} clips into {len(event_rows)} source-time events.")
+    failures = sum(bool(r.get("prediction_error")) for r in rows_to_classify)
+    print(f"Skipped {skipped_count} clips already listed in {clip_csv}.")
+    print(f"Grouped {len(all_clip_rows)} clips into {len(event_rows)} source-time events.")
     print(f"Rat-containing event count: {rat_event_count}")
     print(f"Clip predictions: {clip_csv}")
     print(f"Event summary: {event_csv}")
