@@ -11,6 +11,11 @@ clip's end to the next clip's start is at most --gap-seconds.
 
 The loaded weights must be the raw state_dict saved by RatDetectionModel_v01_01.
 Class 1 is treated as containing a rat; class 0 is no_rat.
+
+Usage:
+    python RatEventClassifier.py \
+    --motion-output-dir "./owl_candidates/manifest.csv" \
+    --weights "./binary_video_classifier.pt"
 """
 
 import argparse
@@ -266,7 +271,7 @@ def main():
     parser.add_argument("--weights", required=True, type=Path,
                         help="binary_video_classifier.pt saved from RatDetectionModel_v01_01")
     parser.add_argument("--output-dir", type=Path, default=None,
-                        help="Defaults to <motion-output-dir>/rat_classification")
+                        help="Defaults to Ratt-Gang-Model/rat_classification")
     parser.add_argument("--gap-seconds", type=float, default=20.0,
                         help="Maximum gap between clips from the same source to group as one event")
     parser.add_argument("--threshold", type=float, default=0.5,
@@ -306,7 +311,7 @@ def main():
         rows, gap_seconds=args.gap_seconds, threshold=args.threshold
     )
 
-    output_dir = args.output_dir or (args.motion_output_dir / "rat_classification")
+    output_dir = args.output_dir or Path("rat_classification")
     clip_fields = ["clip", "source", "start_sec", "end_sec", "bird_hits", "max_conf",
                    "rat_probability", "clip_prediction", "prediction_error"]
     event_fields = ["event_id", "source", "start_sec", "end_sec", "clip_count",
