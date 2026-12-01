@@ -1,8 +1,6 @@
 event_id,source,start_sec,end_sec,clip_count,scored_clip_count,rat_clip_votes,event_rat_probability,prediction,rat_event_count
-event_00001,footage\Ber2_Night1.mp4,25.53,72.0,4,4,4,0.977778,containing_rat,1
-event_00002,footage\Ber2_Night2.mp4,22.33,46.13,3,3,3,0.980658,containing_rat,2
-event_00003,footage\Rbv4_Night3_V1-0001.mov,0.0,6.93,1,1,0,0.024359,no_rat,
-event_00004,footage\Trx1_Night6_V1-0001.mov,0.0,16.6,3,3,3,0.91544,containing_rat,3
-event_00005,footage\Trx1_Night6_V1-0002.mov,0.0,16.93,2,2,2,0.896051,containing_rat,4
-event_00006,footage\Trx1_Night7_V1-0002.mov,0.0,18.4,2,2,0,0.296499,no_rat,
-event_00007,footage\Trx1_Night7_V1-0003.mov,3.13,18.13,2,2,0,0.316591,no_rat,
+event_00001,footage\20250321_05_Detections.mkv,1794.37,1852.03,4,4,4,0.759458,containing_rat,1
+event_00002,footage\20250321_05_Detections.mkv,1902.34,1909.61,1,1,1,0.902701,containing_rat,2
+event_00003,footage\20250321_05_Detections.mkv,2489.12,2496.65,1,1,1,0.851875,containing_rat,3
+event_00004,footage\20250321_05_Detections.mkv,2634.94,2646.94,1,1,1,0.709445,containing_rat,4
+event_00005,footage\20250321_05_Detections.mkv,2719.72,2726.99,1,1,1,0.739657,containing_rat,5

@@ -13,9 +13,7 @@ The loaded weights must be the raw state_dict saved by RatDetectionModel_v01_01.
 Class 1 is treated as containing a rat; class 0 is no_rat.
 
 Usage:
-    python RatEventClassifier.py \
-    --motion-output-dir "./owl_candidates/manifest.csv" \
-    --weights "./binary_video_classifier.pt"
+    python RatEventClassifier.py --motion-output-dir "./owl_candidates" --weights "./binary_video_classifier.pt"
 """
 
 import argparse
@@ -296,7 +294,7 @@ def main():
         description="Classify motion-detection clips and count rat events once per time group."
     )
     parser.add_argument("--motion-output-dir", required=True, type=Path,
-                        help="RatMotionDetection output folder containing manifest.csv and candidates/")
+                        help="RatMotionDetection output folder containing manifest.csv and candidates")
     parser.add_argument("--weights", required=True, type=Path,
                         help="binary_video_classifier.pt saved from RatDetectionModel_v01_01")
     parser.add_argument("--output-dir", type=Path, default=None,
@@ -328,7 +326,7 @@ def main():
     if not rows:
         parser.error(f"No clips listed in {manifest_path}")
 
-    output_dir = args.output_dir or (args.motion_output_dir / "rat_classification")
+    output_dir = args.output_dir or Path("rat_classification")
     clip_fields = ["clip", "source", "start_sec", "end_sec", "bird_hits", "max_conf",
                    "rat_probability", "clip_prediction", "prediction_error"]
     event_fields = ["event_id", "source", "start_sec", "end_sec", "clip_count",
