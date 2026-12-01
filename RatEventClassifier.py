@@ -21,6 +21,9 @@ import csv
 from pathlib import Path
 
 VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv"}
+DEFAULT_GAP_SECONDS = 20.0
+DEFAULT_THRESHOLD = 0.75
+DEFAULT_BATCH_SIZE = 8
 
 """reads from output of RatMotionDetection (manifest.csv) to classify clips that motion detection created"""
 def read_manifest(manifest_path: Path, clips_dir: Path):
@@ -51,7 +54,7 @@ def read_manifest(manifest_path: Path, clips_dir: Path):
     return rows
 
 """groups events by comparing end_sec with start_sec of next clip; if difference >5.0 seconds, clips are split into separate events."""
-def group_events(clip_rows, gap_seconds=20.0):
+def group_events(clip_rows, gap_seconds=DEFAULT_GAP_SECONDS):
     """Group clips from one source when the gap after the prior clip is <= limit."""
     ordered = sorted(
         clip_rows,
@@ -85,7 +88,7 @@ def group_events(clip_rows, gap_seconds=20.0):
     return events
 
 """predicts events based on confidence level of each clip processed in the same event; if overall event is >0.5 confidence threshold, event is classified as positive"""
-def score_event(event, threshold=0.5):
+def score_event(event, threshold=DEFAULT_THRESHOLD):
     """Duration-weight clip probabilities so each event contributes one decision."""
     scored = []
     for row in event["clips"]:
@@ -200,7 +203,7 @@ def video_to_tensor(video_path: Path, num_frames=16, image_size=224):
 
 """uses model from RatDetectionModel to classify clips as 0 or 1 (no_rat or contains_rat)
 #    Fill per-clip probability/label fields; keep decode failures in output."""
-def classify_clips(rows, model, device, threshold=0.5, batch_size=8):
+def classify_clips(rows, model, device, threshold=DEFAULT_THRESHOLD, batch_size=DEFAULT_BATCH_SIZE):
     import torch
 
     pending_rows, pending_videos = [], []
@@ -234,7 +237,7 @@ def classify_clips(rows, model, device, threshold=0.5, batch_size=8):
 
 """adds the probabilities of each clip within an event (difference between start and end of motion clip <5.0sec) 
 #    and predicts based on the confidence of those clips compared to one another whether a rat was in the event or not; each event counts as 1 rat detected"""
-def classify_events(clip_rows, gap_seconds=20.0, threshold=0.5):
+def classify_events(clip_rows, gap_seconds=DEFAULT_GAP_SECONDS, threshold=DEFAULT_THRESHOLD):
     events = group_events(clip_rows, gap_seconds=gap_seconds)
     event_rows = []
     rat_event_count = 0
@@ -296,11 +299,11 @@ def main():
                         help="binary_video_classifier.pt saved from RatDetectionModel_v01_01")
     parser.add_argument("--output-dir", type=Path, default=None,
                         help="Defaults to Ratt-Gang-Model/rat_classification")
-    parser.add_argument("--gap-seconds", type=float, default=20.0,
+    parser.add_argument("--gap-seconds", type=float, default=DEFAULT_GAP_SECONDS,
                         help="Maximum gap between clips from the same source to group as one event")
-    parser.add_argument("--threshold", type=float, default=0.5,
+    parser.add_argument("--threshold", type=float, default=DEFAULT_THRESHOLD,
                         help="Clip/event rat-probability threshold")
-    parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     args = parser.parse_args()
 
     if not 0.0 <= args.threshold <= 1.0:
