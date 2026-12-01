@@ -4,6 +4,9 @@ PrefilterMotion.py - Initial program designed to scan through the raw footage an
         Outputs short clips of motion
         Super lightweight, is to be used to substantially decrease the workload of the machine learning model
 
+Usage:
+    python PrefilterMotion.py -i ./footage -o ./owl_candidates
+    python PrefilterMotion.py --probe "footage/Ber2_Night2.mp4"
 """
 
 import argparse, csv, hashlib, shutil, subprocess, sys
@@ -15,6 +18,8 @@ import numpy as np
 from tqdm import tqdm
 
 import os
+
+VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv"}
 
 def scan_video(path, a):
     """ 
@@ -170,11 +175,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--input_dir", "-i", type=Path)
     p.add_argument("--output_dir", "-o", type=Path)
-    p.add_argument("--probe", type=Path, help="scan ONE video, print socre stats, cut nothing")
+    p.add_argument("--probe", type=Path, help="scan ONE video, print score stats, cut nothing")
     p.add_argument("--sample-every", type=float, default=0.25)
     p.add_argument("--width", type=int, default=320)
     p.add_argument("--pixel-thresh", type=int, default=25)
-    p.add_argument("--min-frac", type=float, default=0.002)
+    p.add_argument("--min-frac", type=float, default=0.05)
     p.add_argument("--max-frac", type=float, default=0.6)
     p.add_argument("--min-hits", type=int, default=2)
     p.add_argument("--merge-gap", type=float, default=5.0)
@@ -191,6 +196,8 @@ def main():
     if args.probe:
         hits, dur, scores = scan_video(args.probe, a)
         s = np.array(scores)
+        if len(s) == 0:
+            sys.exit("no frame comparisons made; video too short or unreadable")
         print(f"duration {dur:.0f}s, {len(s)} comparisons, {len(hits)} hits "
               f"({100 * len(hits) / max(1, len(s)):.1f}% of samples)")
         print("score percentiles 50/90/95/99/max:",
@@ -200,6 +207,56 @@ def main():
 
     """ Checks to see if the input and output directories were provided or if --probe was called """
     if not (args.input_dir and args.output_dir):
-        sys.exit("need - input_dir and --output_dir (or --probe)")
+        sys.exit("need --input_dir and --output_dir (or --probe)")
     if shutil.which("ffmpeg") is None:
-        sys.exit("ffmpeg not found on PaATH")
+        sys.exit("ffmpeg not found on PATH")
+
+    """ Creates the output directory """
+    (args.output_dir / "candidates").mkdir(parents=True, exist_ok=True)
+    manifest_path = args.output_dir / "manifest.csv"
+    processed_path = args.output_dir / "processed.txt"
+    """ Keeps track of the videos already processed """
+    done = set(processed_path.read_text().splitlines()) if processed_path.exists() else set()
+    videos = [str(v) for v in sorted(args.input_dir.rglob("*"))
+              if v.is_file() and v.suffix.lower() in VIDEO_EXTS and str(v) not in done]
+    print(f"{len(videos)} videos to scan ({len(done)} already done)")
+    """ If all videos have already been processed it breaks out early """
+    if not videos:
+        return
+
+    """ Assignes either the defined number of workers or one less then the CPU count """
+    workers = args.workers or max(1, (os.cpu_count() or 2) - 1)
+    fields = ["clip", "source", "start_sec", "end_sec", "motion_hits", "max_motion"]
+    """ Checks if the manifest file exists """
+    new = not manifest_path.exists()
+    total = kept = 0.0
+    n_clips = 0
+
+    with open(manifest_path, "a", newline="") as mf, open(processed_path, "a") as pf, \
+         ProcessPoolExecutor(max_workers=workers) as ex:
+        w = csv.DictWriter(mf, fieldnames=fields)
+        if new:
+            w.writeheader()
+        """ 
+        Queues a video for a worker and returns a future as a placeholder for the reuslt 
+        All videos are queued and workers pull from the queue
+        
+        """
+        futs = [ex.submit(process_video, v, a) for v in videos]
+        for fut in tqdm(as_completed(futs), total=len(futs), unit="video"):
+            path_str, dur, rows, err = fut.result()
+            if err:
+                tqdm.write(f"FAILED {path_str}: {err}")
+                continue
+            w.writerows(rows)
+            pf.write(path_str + "\n")
+            mf.flush(); pf.flush()
+            total += dur
+            n_clips += len(rows)
+            kept += sum(r["end_sec"] - r["start_sec"] for r in rows)
+
+    print(f"\nScanned {total / 3600:.2f} h, kept {n_clips} clips ({kept / 60:.1f} min)"
+          f" = {100 * kept / max(1, total):.1f}% of footage")
+
+if __name__ == "__main__":
+    main()

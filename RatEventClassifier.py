@@ -13,9 +13,7 @@ The loaded weights must be the raw state_dict saved by RatDetectionModel_v01_01.
 Class 1 is treated as containing a rat; class 0 is no_rat.
 
 Usage:
-    python RatEventClassifier.py \
-    --motion-output-dir "./owl_candidates/manifest.csv" \
-    --weights "./binary_video_classifier.pt"
+    python RatEventClassifier.py --motion-output-dir "./owl_candidates" --weights "./binary_video_classifier.pt"
 """
 
 import argparse
@@ -53,7 +51,7 @@ def read_manifest(manifest_path: Path, clips_dir: Path):
     return rows
 
 """groups events by comparing end_sec with start_sec of next clip; if difference >5.0 seconds, clips are split into separate events."""
-def group_events(clip_rows, gap_seconds=5.0):
+def group_events(clip_rows, gap_seconds=20.0):
     """Group clips from one source when the gap after the prior clip is <= limit."""
     ordered = sorted(
         clip_rows,
@@ -236,7 +234,7 @@ def classify_clips(rows, model, device, threshold=0.5, batch_size=8):
 
 """adds the probabilities of each clip within an event (difference between start and end of motion clip <5.0sec) 
 #    and predicts based on the confidence of those clips compared to one another whether a rat was in the event or not; each event counts as 1 rat detected"""
-def classify_events(clip_rows, gap_seconds=5.0, threshold=0.5):
+def classify_events(clip_rows, gap_seconds=20.0, threshold=0.5):
     events = group_events(clip_rows, gap_seconds=gap_seconds)
     event_rows = []
     rat_event_count = 0
@@ -293,7 +291,7 @@ def main():
         description="Classify motion-detection clips and count rat events once per time group."
     )
     parser.add_argument("--motion-output-dir", required=True, type=Path,
-                        help="RatMotionDetection output folder containing manifest.csv and candidates/")
+                        help="RatMotionDetection output folder containing manifest.csv and candidates")
     parser.add_argument("--weights", required=True, type=Path,
                         help="binary_video_classifier.pt saved from RatDetectionModel_v01_01")
     parser.add_argument("--output-dir", type=Path, default=None,
@@ -325,7 +323,7 @@ def main():
     if not rows:
         parser.error(f"No clips listed in {manifest_path}")
 
-    output_dir = args.output_dir or (args.motion_output_dir / "rat_classification")
+    output_dir = args.output_dir or Path("rat_classification")
     clip_fields = ["clip", "source", "start_sec", "end_sec", "bird_hits", "max_conf",
                    "rat_probability", "clip_prediction", "prediction_error"]
     event_fields = ["event_id", "source", "start_sec", "end_sec", "clip_count",

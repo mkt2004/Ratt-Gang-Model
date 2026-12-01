@@ -1,7 +1,1 @@
-footage\Ber2_Night2.mp4
-footage\Ber2_Night1.mp4
-footage\Rbv4_Night3_V1-0001.mov
-footage\Trx1_Night7_V1-0003.mov
-footage\Trx1_Night7_V1-0002.mov
-footage\Trx1_Night6_V1-0002.mov
-footage\Trx1_Night6_V1-0001.mov
+footage\20250321_05_Detections.mkv
