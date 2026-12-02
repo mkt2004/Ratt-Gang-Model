@@ -1,11 +1,4 @@
 event_id,source,start_sec,end_sec,clip_count,scored_clip_count,rat_clip_votes,event_rat_probability,prediction,rat_event_count
-event_00001,E:\Owl Training  Footage\20250321_03_Detections.mkv,0.2,18.13,2,2,2,0.821426,containing_rat,1
-event_00002,E:\Owl Training  Footage\20250321_03_Detections.mkv,1436.07,1443.34,1,1,1,0.92076,containing_rat,2
-event_00003,E:\Owl Training  Footage\20250321_03_Detections.mkv,3452.59,3459.86,1,1,1,0.918908,containing_rat,3
-event_00004,E:\Owl Training  Footage\20250321_04_Detections.mkv,769.05,785.92,2,2,2,0.812211,containing_rat,4
-event_00005,E:\Owl Training  Footage\20250321_04_Detections.mkv,855.7,882.16,2,2,2,0.91625,containing_rat,5
-event_00006,E:\Owl Training  Footage\20250321_05_Detections.mkv,1794.37,1852.03,4,4,2,0.759371,containing_rat,6
-event_00007,E:\Owl Training  Footage\20250321_05_Detections.mkv,1902.34,1909.61,1,1,1,0.902593,containing_rat,7
 event_00008,E:\Owl Training  Footage\20250321_05_Detections.mkv,2489.12,2496.65,1,1,1,0.852499,containing_rat,8
 event_00009,E:\Owl Training  Footage\20250321_05_Detections.mkv,2634.94,2646.94,1,1,0,0.709989,no_rat,
 event_00010,E:\Owl Training  Footage\20250321_05_Detections.mkv,2719.72,2726.99,1,1,0,0.740093,no_rat,
