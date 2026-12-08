@@ -1,0 +1,15 @@
+{
+  "name": "OwlBox",
+  "short_name": "OwlBox",
+  "start_url": "./owlbox.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#050A30",
+  "icons": [
+    {
+      "src": "OwlBox.fun.bigO.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

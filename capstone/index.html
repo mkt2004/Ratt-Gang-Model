@@ -1,0 +1,53 @@
+<!-- Adurey Fellows, William Ervin
+index.html
+version 0.0.1
+last modified: 11.10.2026
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owlbox Video Activity (Weekly)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<script src="index.js" defer></script>
+<link href="owlbox.css" rel="stylesheet" />
+</head>
+
+<body>
+
+ <!-- Hamburger Menu -->
+        <button id="burger_btn" onclick="openMenu()">
+                &#9776;
+        </button>
+        <div id="overlay" onclick="closeMenu(), closeUser()"></div>
+        <div id="hamburger">
+                <a href="owlbox.html">Home</a>
+                <a href="javascript:void(0)"
+                   onclick="toggleStatsMenu()">
+                   Statistics &#9660
+                </a>
+                <div id="stats_submenu">
+                        <a href="index.html">Weekly</a>
+                        <a href="index2.html">Yearly</a>
+                </div>
+        </div>
+
+  <div id="app">	
+  <h1>
+        <img src="OwlBox.logo.png"  id="logo" />      
+  </h1>
+
+  <div class="panel">
+    <div class="controls">
+      <strong>Week</strong>
+      <button id="weekPrev">&larr;</button>
+      <input type="date" id="weekStart">
+      <button id="weekNext">&rarr;</button>
+    </div>
+    <div class="chart-box"><canvas id="weekChart"></canvas></div>
+  </div>
+
+  </div>
+</body>
+</html>

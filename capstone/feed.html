@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owlbox Live Feed Page</title>
+<script src="owlbox.js" defer></script>
+<link href="owlbox.css" rel="stylesheet" />
+</head>
+
+<body>
+
+ <!-- Hamburger Menu -->
+        <button id="burger_btn" onclick="openMenu()">
+                &#9776;
+        </button>
+        <div id="overlay" onclick="closeMenu(), closeUser()"></div>
+        <div id="hamburger">
+                <a href="owlbox.html">Home</a>
+                <a href="javascript:void(0)"
+                   onclick="toggleStatsMenu()">
+                   Statistics &#9660
+                </a>
+                <div id="stats_submenu">
+                        <a href="index.html">Weekly</a>
+                        <a href="index2.html">Yearly</a>
+                </div>
+        </div>
+
+  <div id="app">
+  <h1>
+        <img src="OwlBox.logo.png"  id="logo" />
+  </h1>
+  <div id="update">
+  <h2>Update Pending...<h2>
+  </div>
+  <div id="feed">
+	  <img src="cutie.png" id="cutie" />
+  </div>
+</body>
+</html>

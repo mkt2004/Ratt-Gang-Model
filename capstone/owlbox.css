@@ -1,0 +1,353 @@
+/* William Ervin
+ * owlbox.css
+ * version: 0.0.1
+ * 11.10.2026
+ * */
+
+body 
+{
+	font-family: sans-serif;
+	background-color: #ECE9E7;
+	font-weight: bold;
+	color: #050A30;
+	overflow-x: hidden;
+    	overscroll-behavior-y: none;
+}
+
+/* mobile application format */
+#app 
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+#burger_btn
+{
+	position: fixed;
+	left: 1em;
+	font-size:2em;
+	font-weight: bold;
+	z-index: 1000;
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	color: black;
+}
+
+#user_btn
+{
+        position: fixed;
+        right: 1em;
+        font-size:2em;
+        font-weight: bold;
+        z-index: 1000;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        color: black;
+}
+
+#overlay
+{
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0, 0, 0, .5);
+	display: none;
+	z-index: 998;
+}
+
+#hamburger
+{
+	height: 100%;
+	width: 250px;
+	position: fixed;
+	top: 0;
+	left: 0;
+	background: white;
+	transform: translateX(-100%);
+	transition: transform .3s ease;
+	box-shadow: 2px 0 10px rgba(0,0,0,.3);
+	z-index: 999;
+	padding-top: 100px;
+}
+#user_menu
+{
+        height: 100%;
+        width: 250px;
+        position: fixed;
+        top: 0;
+        right: 0;
+        background: white;
+        transform: translateX(100%);
+        transition: transform .3s ease;
+        box-shadow: 2px 0 10px rgba(0,0,0,.3);
+        z-index: 999;
+        padding-top: 100px;
+}
+
+#hamburger a
+{
+	display: block;
+	padding: 20px 24px;
+	color: #050A30;
+	text-decoration: none;
+	font-size: 1.5em;
+}
+#user_menu a
+{
+        display: block;
+        padding: 20px 24px;
+        color: #050A30;
+        text-decoration: none;
+        font-size: 1.5em;
+}
+#hamburger a:hover
+{
+	background-color: #ECE9E7;
+}
+#user_menu a:hover
+{
+	background-color: #ECE9E7;
+}
+
+/*show hidden submenu */
+#stats_submenu
+{
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .3s ease;
+}
+
+#stats_submenu.open
+{
+    max-height: 200px;
+}
+
+/* modal credentials menu popup style */
+.modal
+{
+	display: none;
+	position:fixed;
+	z-index: 2000;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0,0,0,1);
+}
+#modal_content
+{
+	background: white;
+	width: 350px;
+	margin: 10% auto;
+	padding: 10px;
+	border-radius: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+#modal_content input
+{
+	padding: 8px;
+}
+#modal_content button
+{
+	padding: 20px;
+	cursor: pointer;
+}
+#submit_credentials
+{
+	font-family: sans-serif;
+        font-weight: bold;
+	cursor: pointer;
+}
+
+#logo 
+{
+	border-radius: 50%;
+	width: 10em;
+	height: 5em;	
+}
+
+#time_slot 
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	font-size: 2em;
+}
+
+/* refresh button */
+#refresh 
+{
+	width: 2em;
+	height: 2em;
+	border-radius: 50%;
+	border: none;
+       	cursor: pointer;
+	padding: 0.3em;	
+}
+#refresh_btn 
+{
+	width: 1.5em;
+	height: 1.5em;
+	background-color: #050A30;
+	border-radius: 50%;
+}
+
+/* spin animation */
+#refresh.spin 
+{
+    animation: spin 0.6s linear;
+}
+/* spin parameters */
+@keyframes spin 
+{
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+	
+#big_count 
+{
+	font-size: 8em;
+	font-family:"ChunkFive Regular", sans-serif;
+	color: #23426D;
+	margin: 0;
+}
+
+#rodents_killed 
+{
+	font-size: 2em;
+	margin: auto;
+}
+
+fieldset legend
+{
+	text-align:center;
+}
+
+#recent_events 
+{
+	font-size: 2em;
+	flex-direction: row;
+	border: solid 0.5em;
+	border-radius: 30%;
+	border-color: #23426D;
+	background-color: #C8D1D9;
+	margin: 0 auto;
+
+}
+#events 
+{
+	width: 90%;
+	box-sizing: border-box;
+	max-width: 20em;
+	min-height: 14em;
+	border: solid 1em;
+	border-radius: 20%;
+	border-color: #23426D;
+	background-color: white;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	margin: 0 auto;
+}
+#event_list
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1em;
+	width: 100%;
+	margin-top: 1em;
+}
+.event_link
+{
+	color: #050A30;
+	font-size: 1.225em;
+}
+
+/* In app media player specifications */
+#vid_overlay
+{
+	display: none;
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background: rgba(0,0,0,.8);
+	justify-content: center;
+	align-items: center;
+	z-index: 2000;
+}
+#vid_modal
+{
+	position: relative;
+	width: 90%;
+	max-width: 800px;
+	background: white;
+	border-radius: 10px;
+}
+#owl_vid
+{
+	width: 100%;
+	display: block;
+}
+
+/* index.html style */
+.panel
+{
+        background: #fff;
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.1);
+}
+
+.controls
+{
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+}
+
+.chart-box
+{
+        position: relative;
+        height: 300px;
+}
+
+.panel button, input
+{
+        font-size: 1rem;
+        padding: 6px 10px;
+}
+
+/* tribute page */
+#feed {
+    display: flex;
+    justify-content: center;
+    margin: auto;
+}
+#update
+{
+	margin-top: 0;
+	margin-bottom: 0;
+}
+
+#cutie {
+    display: block;
+    max-width: 150px;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
