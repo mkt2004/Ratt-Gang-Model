@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+
+<!--
+    by: William Ervin
+    name: owlbox.html
+    version:1.0.0
+    last modified: 11.30.2026 
+
+    you can run this using the URL:
+    https://nrs-projects.humboldt.edu/~wpe4/capstone/owlbox.html
+
+-->
+
+<head>
+    	<title> owlbox.fun </title>
+    	<meta charset="utf-8" />
+
+	<!-- Mobile App Conversion -->
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link href="manifest.json" rel="manifest" />
+
+	<!-- CSS style-->
+    	<link href="owlbox.css" type="text/css" rel="stylesheet" />
+
+	<!-- Javascript Functions-->
+	<script src="owlbox.js" defer></script>
+</head>
+
+<body>
+	<!-- Hamburger Menu -->
+        <button id="burger_btn" onclick="openMenu()">
+                &#9776;
+        </button>
+	<div id="overlay" onclick="closeMenu(), closeUser()"></div>
+        <div id="hamburger">
+                <a href="owlbox.html">Home</a>
+                <a href="javascript:void(0)"
+		   onclick="toggleStatsMenu()">
+		   Statistics &#9660
+		</a>
+		<div id="stats_submenu">
+    			<a href="index.html">Weekly</a>
+    			<a href="index2.html">Yearly</a>
+		</div>
+		<a href="feed.html">Live Feed?</a>
+        </div>
+	
+	<!-- User Menu -->
+	<button id="user_btn" onclick="openUser()">
+		&#128100
+	</button>
+	<div id="user_menu">
+		<a href="javascript:void(0)"
+		   onclick="openProfile()">
+			Profile
+		</a>
+		<a href="#">
+			Account Settings
+		</a>
+		<a href="javascript:void(0)"
+                   onclick="logout()">
+                        Logout
+                </a>
+	</div>
+	
+	<!-- credentials modal -->
+	<div id="credentialsModal" class="modal">
+		<div id="modal_content">
+			<h2>Login Credentials</h2>
+			<label>Email</label>
+			<input type="email" id="email" />
+			<label>Password</label>
+			<input type="password" id="password" />
+			<button id="submit_credentials" 
+				onclick="login()"/>
+				Login
+			</button>
+			<p>Don't have an account? 
+			<a href="javascript:void(0)" id="register" 
+				onclick="openRegister()">
+				Register Here
+			</a>
+			</p>
+		</div>
+	</div>
+
+	<!-- register modal -->
+	<div id="registerModal" class="modal">
+    	<div id="modal_content">
+
+        	<span id="close_modal"
+              	onclick="closeRegister()">
+            		X
+        	</span>
+
+        <h2>Create Account</h2>
+
+        <label>First Name</label>
+        <input type="text" id="reg_first_name">
+
+        <label>Last Name</label>
+        <input type="text" id="reg_last_name">
+
+        <label>Email</label>
+        <input type="email" id="reg_email">
+
+        <label>Password</label>
+        <input type="password" id="reg_password">
+
+        <button onclick="registerUser()">
+            Register
+        </button>
+	<p>
+            Already have an account?
+
+            <a href="javascript:void(0)"
+               onclick="backToLogin()">
+
+                Login Here
+
+            </a>
+        </p>
+
+        </div>
+        </div>
+
+	<!-- profile modal -->
+	<div id="profileModal" class="modal">
+	<div id="modal_content">
+		<span id="close_modal" onclick="closeProfile()">
+			X
+		</span>
+		<h2 id="profile_title">User Profile</h2>
+		<p>
+            		<strong>First Name:</strong>
+            		<span id="profile_first_name"></span>
+        	</p>
+		<p>
+            		<strong>Last Name:</strong>
+            		<span id="profile_last_name"></span>
+       	 	</p>
+		<p>
+            		<strong>Email:</strong>
+            		<span id="profile_email"></span>
+        	</p>
+		<p>
+            		<strong>Role:</strong>
+            		<span id="profile_role"></span>
+        	</p>
+		<p>
+            		<strong>Member Since:</strong>
+            		<span id="profile_created"></span>
+        	</p>
+
+    	</div>
+	</div>
+
+    	<!-- mobile application container -->
+    	<div id="app">
+		
+    	<!-- static logo -->
+    	<h1>
+        	<img src="OwlBox.logo.png"  id="logo" />	
+    	</h1>
+
+    	<!-- Space for refresh button and updateTime() output -->
+    	<div id="time_slot">
+    		<div id="date_time"></div>
+    		<button type="button" id="refresh" onclick= "spinAndUpdate()">
+	    		<img id="refresh_btn" src="refresh.png" />
+        	</button>
+    	</div>
+   	<!-- value output of machine learning model -->
+    	<div id="big_count">–</div>
+    	<p id="rodents_killed"> Rodents Killed </p>
+	<p>
+		Since 12pm <span id="start_date"></span>
+	</p> 
+	
+    	<fieldset id="events">
+    	<legend id="recent_events"> Recent Events </legend>
+	<div id="event_list">	
+		<a class="event_link" href="#" 
+		onclick="openVideo('owl_vid1.mp4')">
+			11/10/26 5:10am
+		</a>
+		<a class="event_link" href="#"
+                onclick="openVideo('owl_vid2.mp4')">
+                        11/10/26 4:27am
+                </a>
+		<a class="event_link" href="#"
+                onclick="openVideo('owl_vid3.mp4')">
+                        11/09/26 11:46pm
+                </a>
+		<a class="event_link" href="#"
+		onclick="openList()">
+			see more...
+		</a>
+
+	</div>
+    	</fieldset>
+
+    	<footer>
+    	</footer>
+    	</div>
+	<div id="vid_overlay" onclick="closeVideo()">
+		<div id="vid_modal">
+			<video id="owl_vid" controls>
+				<source src="" type="video/mp4">
+			</video>
+		</div>
+	</div>
+</body>
+</html>
+
+
